@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بيشوي - لوحة المؤشرات</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin: 20px 0;
+            padding: 30px;
+        }
+        .kpi-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .kpi-card:hover {
+            transform: translateY(-5px);
+        }
+        .kpi-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .kpi-label {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+        .chart-container canvas {
+            flex: 1;
+            max-height: 300px !important;
+        }
+        .profit-card {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+        .loss-card {
+            background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+        }
+        .total-card {
+            background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+        }
+        .success-rate-card {
+            background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+        }
+        .icon-large {
+            font-size: 3rem;
+            opacity: 0.3;
+            position: absolute;
+            top: 20px;
+            left: 20px;
+        }
+        .kpi-content {
+            position: relative;
+            z-index: 2;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-chart-line me-2"></i>بيشوي
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="fas fa-plus-circle me-1"></i>إضافة الصفقات
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="kpi.html">
+                            <i class="fas fa-chart-pie me-1"></i>لوحة المؤشرات
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="images.html">
+                            <i class="fas fa-chart-bar me-1"></i>تحليل الصفقات
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="main-container">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2 class="text-center mb-4">
+                        <i class="fas fa-chart-pie me-2"></i>لوحة المؤشرات الرئيسية
+                    </h2>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="row">
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="kpi-card total-card position-relative">
+                        <i class="fas fa-list-alt icon-large"></i>
+                        <div class="kpi-content">
+                            <div class="kpi-number" id="totalTrades">0</div>
+                            <div class="kpi-label">إجمالي الصفقات</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="kpi-card profit-card position-relative">
+                        <i class="fas fa-arrow-up icon-large"></i>
+                        <div class="kpi-content">
+                            <div class="kpi-number" id="profitTrades">0</div>
+                            <div class="kpi-label">الصفقات الرابحة</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="kpi-card loss-card position-relative">
+                        <i class="fas fa-arrow-down icon-large"></i>
+                        <div class="kpi-content">
+                            <div class="kpi-number" id="lossTrades">0</div>
+                            <div class="kpi-label">الصفقات الخاسرة</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="kpi-card success-rate-card position-relative">
+                        <i class="fas fa-percentage icon-large"></i>
+                        <div class="kpi-content">
+                            <div class="kpi-number" id="successRate">0%</div>
+                            <div class="kpi-label">نسبة النجاح</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <div class="chart-container">
+                        <h4 class="text-center mb-4">
+                            <i class="fas fa-chart-pie me-2"></i>توزيع نتائج الصفقات
+                        </h4>
+                        <canvas id="profitLossChart" width="400" height="400"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-6 mb-4">
+                    <div class="chart-container">
+                        <h4 class="text-center mb-4">
+                            <i class="fas fa-chart-bar me-2"></i>الصفقات حسب العملة
+                        </h4>
+                        <canvas id="assetChart" width="400" height="400"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Trades Summary -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="chart-container">
+                        <h4 class="text-center mb-4">
+                            <i class="fas fa-clock me-2"></i>ملخص الصفقات الأخيرة
+                        </h4>
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>الأصل/العملة</th>
+                                        <th>نوع الصفقة</th>
+                                        <th>النتيجة</th>
+                                        <th>التاريخ</th>
+                                        <th>الوقت</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentTradesTable">
+                                    <!-- Recent trades will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let profitLossChart;
+        let assetChart;
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadKPIData();
+            createCharts();
+            loadRecentTrades();
+        });
+
+        // Load KPI data from localStorage
+        function loadKPIData() {
+            const trades = JSON.parse(localStorage.getItem('trades') || '[]');
+            
+            const totalTrades = trades.length;
+            const profitTrades = trades.filter(trade => trade.result === 'profit').length;
+            const lossTrades = trades.filter(trade => trade.result === 'loss').length;
+            const successRate = totalTrades > 0 ? Math.round((profitTrades / totalTrades) * 100) : 0;
+
+            // Update KPI cards
+            document.getElementById('totalTrades').textContent = totalTrades;
+            document.getElementById('profitTrades').textContent = profitTrades;
+            document.getElementById('lossTrades').textContent = lossTrades;
+            document.getElementById('successRate').textContent = successRate + '%';
+        }
+
+        // Create charts
+        function createCharts() {
+            const trades = JSON.parse(localStorage.getItem('trades') || '[]');
+            
+            // Profit/Loss Pie Chart
+            const profitTrades = trades.filter(trade => trade.result === 'profit').length;
+            const lossTrades = trades.filter(trade => trade.result === 'loss').length;
+
+            const ctx1 = document.getElementById('profitLossChart').getContext('2d');
+            profitLossChart = new Chart(ctx1, {
+                type: 'pie',
+                data: {
+                    labels: ['صفقات رابحة', 'صفقات خاسرة'],
+                    datasets: [{
+                        data: [profitTrades, lossTrades],
+                        backgroundColor: [
+                            '#28a745',
+                            '#dc3545'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    aspectRatio: 1,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Asset Distribution Chart
+            const assetCounts = {};
+            trades.forEach(trade => {
+                assetCounts[trade.assetName] = (assetCounts[trade.assetName] || 0) + 1;
+            });
+
+            const ctx2 = document.getElementById('assetChart').getContext('2d');
+            assetChart = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(assetCounts),
+                    datasets: [{
+                        label: 'عدد الصفقات',
+                        data: Object.values(assetCounts),
+                        backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        borderWidth: 2,
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    aspectRatio: 1.2,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // Load recent trades
+        function loadRecentTrades() {
+            const trades = JSON.parse(localStorage.getItem('trades') || '[]');
+            const recentTrades = trades.slice(-5).reverse(); // Get last 5 trades
+            
+            const tbody = document.getElementById('recentTradesTable');
+            
+            if (recentTrades.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">لا توجد صفقات محفوظة</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = recentTrades.map(trade => `
+                <tr>
+                    <td><strong>${trade.assetName}</strong></td>
+                    <td>
+                        <span class="badge ${trade.tradeType === 'buy' ? 'bg-success' : 'bg-info'}">
+                            ${trade.tradeType === 'buy' ? 'شراء' : 'بيع'}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge ${trade.result === 'profit' ? 'bg-success' : 'bg-danger'}">
+                            ${trade.result === 'profit' ? 'مكسب' : 'خسارة'}
+                            ${trade.result === 'profit' ? '<i class="fas fa-arrow-up ms-1"></i>' : '<i class="fas fa-arrow-down ms-1"></i>'}
+                        </span>
+                    </td>
+                    <td>${trade.date}</td>
+                    <td>${trade.time}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Refresh data when page becomes visible
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                loadKPIData();
+                
+                // Destroy existing charts and recreate them
+                if (profitLossChart) {
+                    profitLossChart.destroy();
+                }
+                if (assetChart) {
+                    assetChart.destroy();
+                }
+                
+                createCharts();
+                loadRecentTrades();
+            }
+        });
+
+        // Auto-refresh every 30 seconds
+        setInterval(function() {
+            loadKPIData();
+            loadRecentTrades();
+        }, 30000);
+    </script>
+</body>
+</html>

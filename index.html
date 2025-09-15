@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بيشوي - إضافة الصفقات اليومية</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin: 20px 0;
+            padding: 30px;
+        }
+        .form-control, .btn {
+            border-radius: 10px;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            padding: 12px 30px;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(45deg, #5a6fd8, #6a4190);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        .table th {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+        }
+        .table td {
+            vertical-align: middle;
+        }
+        .profit {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .loss {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .card-header {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-chart-line me-2"></i>بيشوي
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="index.html">
+                            <i class="fas fa-plus-circle me-1"></i>إضافة الصفقات
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="kpi.html">
+                            <i class="fas fa-chart-pie me-1"></i>لوحة المؤشرات
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="images.html">
+                            <i class="fas fa-chart-bar me-1"></i>تحليل الصفقات
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="main-container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="mb-0"><i class="fas fa-plus-circle me-2"></i>إضافة صفقة جديدة</h4>
+                        </div>
+                        <div class="card-body">
+                            <form id="tradeForm">
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label for="assetName" class="form-label">اسم الأصل/العملة</label>
+                                        <div class="input-group">
+                                            <select class="form-control" id="assetName" required>
+                                                <option value="">اختر العملة</option>
+                                            </select>
+                                            <button class="btn btn-outline-primary" type="button" id="addAssetBtn" data-bs-toggle="modal" data-bs-target="#addAssetModal">
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label for="tradeSize" class="form-label">حجم الصفقة</label>
+                                        <input type="number" class="form-control" id="tradeSize" step="0.01" placeholder="1000" required>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label for="tradeImage" class="form-label">صورة الصفقة (اختياري)</label>
+                                        <input type="file" class="form-control" id="tradeImage" accept="image/*">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="price" class="form-label">السعر</label>
+                                        <input type="number" class="form-control" id="price" step="0.01" placeholder="50000" required>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="tradeDate" class="form-label">التاريخ</label>
+                                        <input type="date" class="form-control" id="tradeDate" required>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="tradeTime" class="form-label">الوقت</label>
+                                        <input type="time" class="form-control" id="tradeTime" required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="tradeType" class="form-label">نوع الصفقة</label>
+                                        <select class="form-control" id="tradeType" required>
+                                            <option value="">اختر نوع الصفقة</option>
+                                            <option value="buy">شراء</option>
+                                            <option value="sell">بيع</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="result" class="form-label">نتيجة الصفقة</label>
+                                        <select class="form-control" id="result" required>
+                                            <option value="">اختر النتيجة</option>
+                                            <option value="profit">مكسب</option>
+                                            <option value="loss">خسارة</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-save me-2"></i>حفظ الصفقة
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trades Table -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="mb-0"><i class="fas fa-list me-2"></i>الصفقات المحفوظة</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>الأصل/العملة</th>
+                                            <th>حجم الصفقة</th>
+                                            <th>السعر</th>
+                                            <th>نوع الصفقة</th>
+                                            <th>التاريخ</th>
+                                            <th>الوقت</th>
+                                            <th>النتيجة</th>
+                                            <th>الإجراءات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tradesTableBody">
+                                        <!-- Trades will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Asset Modal -->
+    <div class="modal fade" id="addAssetModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">إضافة عملة جديدة</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="newAssetName" class="form-label">اسم العملة/الأصل</label>
+                        <input type="text" class="form-control" id="newAssetName" placeholder="مثال: ADA/USD">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="button" class="btn btn-primary" onclick="addNewAsset()">إضافة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set current date and time
+            const now = new Date();
+            document.getElementById('tradeDate').value = now.toISOString().split('T')[0];
+            document.getElementById('tradeTime').value = now.toTimeString().split(' ')[0].substring(0, 5);
+            
+            loadTrades();
+            loadCustomAssets();
+        });
+
+        // Load custom assets from localStorage
+        function loadCustomAssets() {
+            const customAssets = JSON.parse(localStorage.getItem('customAssets') || '[]');
+            const assetSelect = document.getElementById('assetName');
+            
+            // Remove existing custom assets (keep default ones)
+            const defaultOptions = assetSelect.querySelectorAll('option[data-default="true"], option[value=""]');
+            assetSelect.innerHTML = '';
+            defaultOptions.forEach(option => assetSelect.appendChild(option));
+            
+            // Add default assets if not present
+            if (assetSelect.children.length <= 1) {
+                const defaultAssets = ['BTC/USD', 'ETH/USD', 'EUR/USD', 'GBP/USD', 'USD/JPY', 'GOLD', 'SILVER'];
+                defaultAssets.forEach(asset => {
+                    const option = document.createElement('option');
+                    option.value = asset;
+                    option.textContent = asset;
+                    option.setAttribute('data-default', 'true');
+                    assetSelect.appendChild(option);
+                });
+            }
+            
+            // Add custom assets
+            customAssets.forEach(asset => {
+                const option = document.createElement('option');
+                option.value = asset;
+                option.textContent = asset;
+                option.setAttribute('data-custom', 'true');
+                assetSelect.appendChild(option);
+            });
+        }
+
+        // Add new asset
+        function addNewAsset() {
+            const newAssetName = document.getElementById('newAssetName').value.trim().toUpperCase();
+            
+            if (!newAssetName) {
+                showAlert('يرجى إدخال اسم العملة', 'warning');
+                return;
+            }
+            
+            // Check if asset already exists
+            const assetSelect = document.getElementById('assetName');
+            const existingOptions = Array.from(assetSelect.options).map(option => option.value);
+            
+            if (existingOptions.includes(newAssetName)) {
+                showAlert('هذه العملة موجودة بالفعل', 'warning');
+                return;
+            }
+            
+            // Save to localStorage
+            let customAssets = JSON.parse(localStorage.getItem('customAssets') || '[]');
+            customAssets.push(newAssetName);
+            localStorage.setItem('customAssets', JSON.stringify(customAssets));
+            
+            // Add to dropdown
+            const option = document.createElement('option');
+            option.value = newAssetName;
+            option.textContent = newAssetName;
+            option.setAttribute('data-custom', 'true');
+            assetSelect.appendChild(option);
+            
+            // Select the new asset
+            assetSelect.value = newAssetName;
+            
+            // Clear modal and close
+            document.getElementById('newAssetName').value = '';
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addAssetModal'));
+            modal.hide();
+            
+            showAlert('تم إضافة العملة بنجاح!', 'success');
+        }
+
+        // Trade form submission
+        document.getElementById('tradeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const fileInput = document.getElementById('tradeImage');
+            const file = fileInput.files[0];
+            
+            const trade = {
+                id: Date.now(),
+                assetName: document.getElementById('assetName').value,
+                tradeSize: parseFloat(document.getElementById('tradeSize').value),
+                price: parseFloat(document.getElementById('price').value),
+                tradeType: document.getElementById('tradeType').value,
+                date: document.getElementById('tradeDate').value,
+                time: document.getElementById('tradeTime').value,
+                result: document.getElementById('result').value,
+                timestamp: new Date().toISOString(),
+                image: null
+            };
+
+            // Handle image if uploaded
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    trade.image = e.target.result;
+                    saveTrade(trade);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                saveTrade(trade);
+            }
+        });
+
+        // Save trade function
+        function saveTrade(trade) {
+            // Save to localStorage
+            let trades = JSON.parse(localStorage.getItem('trades') || '[]');
+            trades.push(trade);
+            localStorage.setItem('trades', JSON.stringify(trades));
+
+            // Reset form
+            document.getElementById('tradeForm').reset();
+            const now = new Date();
+            document.getElementById('tradeDate').value = now.toISOString().split('T')[0];
+            document.getElementById('tradeTime').value = now.toTimeString().split(' ')[0].substring(0, 5);
+
+            // Reload trades table
+            loadTrades();
+
+            // Show success message
+            showAlert('تم حفظ الصفقة بنجاح!', 'success');
+        }
+
+        // Load trades from localStorage
+        function loadTrades() {
+            const trades = JSON.parse(localStorage.getItem('trades') || '[]');
+            const tbody = document.getElementById('tradesTableBody');
+            
+            if (trades.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">لا توجد صفقات محفوظة</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = trades.map(trade => `
+                <tr>
+                    <td>
+                        ${trade.assetName}
+                        ${trade.image ? '<br><small class="text-success"><i class="fas fa-image me-1"></i>يحتوي على صورة</small>' : ''}
+                    </td>
+                    <td>${trade.tradeSize.toLocaleString()}</td>
+                    <td>${trade.price.toLocaleString()}</td>
+                    <td>${trade.tradeType === 'buy' ? 'شراء' : 'بيع'}</td>
+                    <td>${trade.date}</td>
+                    <td>${trade.time}</td>
+                    <td class="${trade.result}">
+                        ${trade.result === 'profit' ? 'مكسب' : 'خسارة'}
+                        ${trade.result === 'profit' ? '<i class="fas fa-arrow-up"></i>' : '<i class="fas fa-arrow-down"></i>'}
+                    </td>
+                    <td>
+                        ${trade.image ? `<button class="btn btn-sm btn-info me-1" onclick="viewTradeImage(${trade.id})" title="عرض الصورة">
+                            <i class="fas fa-eye"></i>
+                        </button>` : ''}
+                        <button class="btn btn-sm btn-danger" onclick="deleteTrade(${trade.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Delete trade
+        function deleteTrade(id) {
+            if (confirm('هل أنت متأكد من حذف هذه الصفقة؟')) {
+                let trades = JSON.parse(localStorage.getItem('trades') || '[]');
+                trades = trades.filter(trade => trade.id !== id);
+                localStorage.setItem('trades', JSON.stringify(trades));
+                loadTrades();
+                showAlert('تم حذف الصفقة بنجاح!', 'warning');
+            }
+        }
+
+        // View trade image
+        function viewTradeImage(id) {
+            const trades = JSON.parse(localStorage.getItem('trades') || '[]');
+            const trade = trades.find(t => t.id === id);
+            
+            if (trade && trade.image) {
+                const modal = document.createElement('div');
+                modal.className = 'modal fade';
+                modal.innerHTML = `
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">صورة الصفقة - ${trade.assetName}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body text-center">
+                                <img src="${trade.image}" class="img-fluid" alt="صورة الصفقة" style="max-height: 500px;">
+                                <div class="mt-3">
+                                    <p><strong>العملة:</strong> ${trade.assetName}</p>
+                                    <p><strong>النتيجة:</strong> ${trade.result === 'profit' ? 'مكسب' : 'خسارة'}</p>
+                                    <p><strong>التاريخ:</strong> ${trade.date} - ${trade.time}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                
+                const bsModal = new bootstrap.Modal(modal);
+                bsModal.show();
+                
+                modal.addEventListener('hidden.bs.modal', function() {
+                    document.body.removeChild(modal);
+                });
+            }
+        }
+
+        // Show alert message
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.parentNode.removeChild(alertDiv);
+                }
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

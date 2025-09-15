@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بيشوي - تحليل الصفقات</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin: 20px 0;
+            padding: 30px;
+        }
+        .form-control, .btn {
+            border-radius: 10px;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            padding: 12px 30px;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(45deg, #5a6fd8, #6a4190);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        .card-header {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+        }
+        .profit-header {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+        }
+        .loss-header {
+            background: linear-gradient(45deg, #dc3545, #fd7e14);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+        }
+        .trade-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        .trade-card:hover {
+            transform: translateY(-5px);
+        }
+        .profit-card {
+            border-left: 5px solid #28a745;
+        }
+        .loss-card {
+            border-left: 5px solid #dc3545;
+        }
+        .profit-badge {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            border: none;
+        }
+        .loss-badge {
+            background: linear-gradient(45deg, #dc3545, #fd7e14);
+            color: white;
+            border: none;
+        }
+        .filter-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            padding: 20px;
+        }
+        .no-trades {
+            text-align: center;
+            padding: 50px;
+            color: #6c757d;
+        }
+        .no-trades i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        .trade-amount {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        .profit-amount {
+            color: #28a745;
+        }
+        .loss-amount {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-chart-line me-2"></i>بيشوي
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="fas fa-plus-circle me-1"></i>إضافة الصفقات
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="kpi.html">
+                            <i class="fas fa-chart-pie me-1"></i>لوحة المؤشرات
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="images.html">
+                            <i class="fas fa-chart-bar me-1"></i>تحليل الصفقات
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="main-container">
+            <!-- Filter Controls -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="filter-card">
+                        <h5 class="mb-3"><i class="fas fa-filter me-2"></i>فلترة الصفقات</h5>
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label for="filterPeriod" class="form-label">الفترة الزمنية</label>
+                                <select class="form-control" id="filterPeriod">
+                                    <option value="all">جميع الفترات</option>
+                                    <option value="today">اليوم</option>
+                                    <option value="week">هذا الأسبوع</option>
+                                    <option value="month">هذا الشهر</option>
+                                    <option value="custom">فترة مخصصة</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="filterAsset" class="form-label">العملة/الأصل</label>
+                                <select class="form-control" id="filterAsset">
+                                    <option value="all">جميع العملات</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3" id="customDateFrom" style="display: none;">
+                                <label for="dateFrom" class="form-label">من تاريخ</label>
+                                <input type="date" class="form-control" id="dateFrom">
+                            </div>
+                            <div class="col-md-3 mb-3" id="customDateTo" style="display: none;">
+                                <label for="dateTo" class="form-label">إلى تاريخ</label>
+                                <input type="date" class="form-control" id="dateTo">
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <button class="btn btn-primary" onclick="applyFilters()">
+                                <i class="fas fa-search me-2"></i>تطبيق الفلتر
+                            </button>
+                            <button class="btn btn-outline-secondary ms-2" onclick="resetFilters()">
+                                <i class="fas fa-undo me-2"></i>إعادة تعيين
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title">إجمالي الصفقات المفلترة</h5>
+                            <h2 class="text-primary" id="totalFilteredTrades">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title">إجمالي المكاسب</h5>
+                            <h2 class="text-success" id="totalProfitAmount">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title">إجمالي الخسائر</h5>
+                            <h2 class="text-danger" id="totalLossAmount">0</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profit Trades Section -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header profit-header">
+                            <h4 class="mb-0">
+                                <i class="fas fa-arrow-up me-2"></i>الصفقات الرابحة 
+                                <span class="badge bg-light text-dark ms-2" id="profitTradesCount">0</span>
+                            </h4>
+                        </div>
+                        <div class="card-body">
+                            <div id="profitTradesContainer" class="row">
+                                <!-- Profit trades will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loss Trades Section -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header loss-header">
+                            <h4 class="mb-0">
+                                <i class="fas fa-arrow-down me-2"></i>الصفقات الخاسرة 
+                                <span class="badge bg-light text-dark ms-2" id="lossTradesCount">0</span>
+                            </h4>
+                        </div>
+                        <div class="card-body">
+                            <div id="lossTradesContainer" class="row">
+                                <!-- Loss trades will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let filteredTrades = [];
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAssetOptions();
+            loadTrades();
+        });
+
+        // Handle filter period change
+        document.getElementById('filterPeriod').addEventListener('change', function() {
+            const customDateFields = ['customDateFrom', 'customDateTo'];
+            if (this.value === 'custom') {
+                customDateFields.forEach(id => document.getElementById(id).style.display = 'block');
+            } else {
+                customDateFields.forEach(id => document.getElementById(id).style.display = 'none');
+            }
+        });
+
+        // Load asset options for filter
+        function loadAssetOptions() {
+            const trades = JSON.parse(localStorage.getItem('trades') || '[]');
+            const assets = [...new Set(trades.map(trade => trade.assetName))];
+            const assetSelect = document.getElementById('filterAsset');
+            
+            // Clear existing options except "all"
+            assetSelect.innerHTML = '<option value="all">جميع العملات</option>';
+            
+            assets.forEach(asset => {
+                const option = document.createElement('option');
+                option.value = asset;
+                option.textContent = asset;
+                assetSelect.appendChild(option);
+            });
+        }
+
+        // Apply filters
+        function applyFilters() {
+            const period = document.getElementById('filterPeriod').value;
+            const asset = document.getElementById('filterAsset').value;
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+
+            let trades = JSON.parse(localStorage.getItem('trades') || '[]');
+            
+            // Filter by asset
+            if (asset !== 'all') {
+                trades = trades.filter(trade => trade.assetName === asset);
+            }
+
+            // Filter by period
+            const today = new Date();
+            const todayStr = today.toISOString().split('T')[0];
+            
+            switch (period) {
+                case 'today':
+                    trades = trades.filter(trade => trade.date === todayStr);
+                    break;
+                case 'week':
+                    const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+                    const weekAgoStr = weekAgo.toISOString().split('T')[0];
+                    trades = trades.filter(trade => trade.date >= weekAgoStr);
+                    break;
+                case 'month':
+                    const monthAgo = new Date(today.getFullYear(), today.getMonth() - 1, today.getDate());
+                    const monthAgoStr = monthAgo.toISOString().split('T')[0];
+                    trades = trades.filter(trade => trade.date >= monthAgoStr);
+                    break;
+                case 'custom':
+                    if (dateFrom) {
+                        trades = trades.filter(trade => trade.date >= dateFrom);
+                    }
+                    if (dateTo) {
+                        trades = trades.filter(trade => trade.date <= dateTo);
+                    }
+                    break;
+            }
+
+            filteredTrades = trades;
+            displayTrades();
+            updateSummary();
+        }
+
+        // Reset filters
+        function resetFilters() {
+            document.getElementById('filterPeriod').value = 'all';
+            document.getElementById('filterAsset').value = 'all';
+            document.getElementById('dateFrom').value = '';
+            document.getElementById('dateTo').value = '';
+            document.getElementById('customDateFrom').style.display = 'none';
+            document.getElementById('customDateTo').style.display = 'none';
+            
+            loadTrades();
+        }
+
+        // Load all trades
+        function loadTrades() {
+            filteredTrades = JSON.parse(localStorage.getItem('trades') || '[]');
+            displayTrades();
+            updateSummary();
+        }
+
+        // Display trades in separate sections
+        function displayTrades() {
+            const profitTrades = filteredTrades.filter(trade => trade.result === 'profit');
+            const lossTrades = filteredTrades.filter(trade => trade.result === 'loss');
+
+            displayTradeSection(profitTrades, 'profitTradesContainer', 'profit');
+            displayTradeSection(lossTrades, 'lossTradesContainer', 'loss');
+
+            // Update counts
+            document.getElementById('profitTradesCount').textContent = profitTrades.length;
+            document.getElementById('lossTradesCount').textContent = lossTrades.length;
+        }
+
+        // Display trade section
+        function displayTradeSection(trades, containerId, type) {
+            const container = document.getElementById(containerId);
+            
+            if (trades.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12">
+                        <div class="no-trades">
+                            <i class="fas fa-${type === 'profit' ? 'arrow-up' : 'arrow-down'}"></i>
+                            <h5>لا توجد صفقات ${type === 'profit' ? 'رابحة' : 'خاسرة'}</h5>
+                            <p class="text-muted">لا توجد صفقات تطابق الفلتر المحدد</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = trades.map(trade => `
+                <div class="col-lg-6 col-md-12 mb-3">
+                    <div class="card trade-card ${type}-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="card-title mb-0">${trade.assetName}</h6>
+                                <span class="badge ${type === 'profit' ? 'profit-badge' : 'loss-badge'}">
+                                    ${type === 'profit' ? 'مكسب' : 'خسارة'}
+                                    <i class="fas fa-arrow-${type === 'profit' ? 'up' : 'down'} ms-1"></i>
+                                </span>
+                            </div>
+                            <div class="row">
+                                <div class="col-6">
+                                    <small class="text-muted">حجم الصفقة:</small>
+                                    <div class="trade-amount">${trade.tradeSize.toLocaleString()}</div>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">السعر:</small>
+                                    <div class="trade-amount ${type}-amount">${trade.price.toLocaleString()}</div>
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-6">
+                                    <small class="text-muted">نوع الصفقة:</small>
+                                    <div><span class="badge ${trade.tradeType === 'buy' ? 'bg-success' : 'bg-info'}">${trade.tradeType === 'buy' ? 'شراء' : 'بيع'}</span></div>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">القيمة الإجمالية:</small>
+                                    <div class="trade-amount ${type}-amount">${(trade.tradeSize * trade.price).toLocaleString()}</div>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>${trade.date}
+                                    <i class="fas fa-clock me-1 ms-2"></i>${trade.time}
+                                </small>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteTrade(${trade.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update summary cards
+        function updateSummary() {
+            const profitTrades = filteredTrades.filter(trade => trade.result === 'profit');
+            const lossTrades = filteredTrades.filter(trade => trade.result === 'loss');
+            
+            const totalProfitAmount = profitTrades.reduce((sum, trade) => sum + (trade.tradeSize * trade.price), 0);
+            const totalLossAmount = lossTrades.reduce((sum, trade) => sum + (trade.tradeSize * trade.price), 0);
+
+            document.getElementById('totalFilteredTrades').textContent = filteredTrades.length;
+            document.getElementById('totalProfitAmount').textContent = totalProfitAmount.toLocaleString();
+            document.getElementById('totalLossAmount').textContent = totalLossAmount.toLocaleString();
+        }
+
+        // Delete trade
+        function deleteTrade(id) {
+            if (confirm('هل أنت متأكد من حذف هذه الصفقة؟')) {
+                let trades = JSON.parse(localStorage.getItem('trades') || '[]');
+                trades = trades.filter(trade => trade.id !== id);
+                localStorage.setItem('trades', JSON.stringify(trades));
+                
+                // Reload asset options and apply current filters
+                loadAssetOptions();
+                applyFilters();
+                
+                showAlert('تم حذف الصفقة بنجاح!', 'warning');
+            }
+        }
+
+        // Show alert message
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.parentNode.removeChild(alertDiv);
+                }
+            }, 3000);
+        }
+
+        // Auto-refresh when page becomes visible
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                loadAssetOptions();
+                applyFilters();
+            }
+        });
+    </script>
+</body>
+</html>
